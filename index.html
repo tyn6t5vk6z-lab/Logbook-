@@ -201,6 +201,9 @@ textarea.tin{resize:vertical}
 .tnotes{margin-top:10px}.tnotes summary{font-weight:600;min-height:40px;display:flex;align-items:center;cursor:pointer}.tnotes p{margin:0 0 6px;font-size:14px;padding:8px 10px;border-radius:9px;background:var(--poolbg)}
 .bchart{width:100%;height:auto;margin-top:8px}
 .aiphoto{display:flex!important;align-items:center;justify-content:center;min-height:52px;font-size:17px}
+/* keep the tab bar clear of a host's floating badge (e.g. Netlify's free-plan badge) */
+#tabs,#rest{bottom:var(--nlb,0px)}
+body{padding-bottom:calc(150px + env(safe-area-inset-bottom) + var(--nlb,0px))}
 </style>
 </head>
 <body>
@@ -362,7 +365,7 @@ function settings(){
  <div class="row"><button class="btn pri" data-a="bexport">Save a backup</button><label class="btn" style="display:inline-flex;align-items:center">Restore from file<input type="file" id="bfile" accept="application/json,.json" hidden></label></div>
  <p style="margin:14px 0 6px;font-weight:600">Moving from the Claude version?</p><p class="tip" style="font-size:14px;margin:0 0 6px">In the Claude Logbook, open History, tap "Copy all my data", then paste it here.</p>
  <textarea id="bimp" class="tin" rows="3" placeholder="Paste backup text here">${esc(S.imp||'')}</textarea><button class="btn" style="margin-top:8px" data-a="bpaste">Import pasted data</button></div>
- <p class="tip" style="margin-top:16px;font-size:13px">Logbook · standalone v3</p></section>`}
+ <p class="tip" style="margin-top:16px;font-size:13px">Logbook · standalone v4</p></section>`}
 /* ---------- AI (Google Gemini) ---------- */
 const AIK='lb.gkey',AIM='lb.gmodel',GB='https://generativelanguage.googleapis.com/v1beta/';
 const gkey=()=>lsg(AIK)||'';
@@ -933,6 +936,10 @@ setTgt();
 window.__lb={S,PLAN,TRIPS,ymd,addDays,lput,render,backupObj,dayTot,isPR};
 const a=activeS();if(a&&Date.now()-a.started<4*3600e3)S.view='session';
 render();initDb();
+function badgeGap(){const f=document.getElementById('nl-badge-frame');let g=0;
+ if(f){const r=f.getBoundingClientRect(),cs=getComputedStyle(f);if(r.height>0&&cs.display!=='none'&&cs.visibility!=='hidden'&&r.top<window.innerHeight)g=Math.ceil(window.innerHeight-r.top)+6}
+ document.documentElement.style.setProperty('--nlb',Math.min(g,120)+'px')}
+new MutationObserver(badgeGap).observe(document.body,{childList:true});window.addEventListener('resize',badgeGap);setInterval(badgeGap,1500);badgeGap();
 if('serviceWorker' in navigator)window.addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
 }
 </script>

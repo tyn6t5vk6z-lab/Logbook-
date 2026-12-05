@@ -1,6 +1,6 @@
 // Logbook service worker: lets the app open with no internet.
 // The page itself is fetched fresh when online (so updates show up), and the cached copy is used offline.
-const CACHE = 'logbook-v3';
+const CACHE = 'logbook-v4';
 const SHELL = ['./', 'index.html', 'manifest.webmanifest', 'icon-192.png', 'icon-512.png', 'apple-touch-icon.png'];
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(CACHE).then(c => c.addAll(SHELL)).then(() => self.skipWaiting()));
